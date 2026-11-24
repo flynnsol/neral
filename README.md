@@ -4,7 +4,7 @@
 
 # Neral
 
-A Claude Code plugin of `engineer`, `reviewer`, `verifier` and `tester` subagents, plus an evidence-first review pipeline, `architect` and `product-manager` agents that challenge a draft plan before work starts, and `sales` and `marketing` agents that plan a campaign for a product.
+A Claude Code plugin of `engineer`, `reviewer`, `verifier` and `tester` subagents, plus an evidence-first review pipeline, `architect` and `product-manager` agents that challenge a draft plan before work starts, `sales` and `marketing` agents that plan a campaign for a product, and a `designer` agent that sets a design standard and designs logos, animations and banners.
 
 ![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)
 ![Python](https://img.shields.io/badge/python-3-blue.svg)
@@ -61,6 +61,7 @@ First run:
 | `product-manager` | opus | Read-only (Read, Grep, Glob, Bash) | Pushes back on unrealistic requirements and timelines, and checks the plan suits sub-agent engineers. Never edits files. |
 | `sales` | opus | Read-only (Read, Grep, Glob, WebSearch, WebFetch) | Researches who is likely to buy a product; returns an audience brief with segments, pitches, objections and which segments to target first. Never contacts anyone. |
 | `marketing` | opus | Read-only (Read, Grep, Glob, WebSearch, WebFetch) | Turns an audience brief into a campaign draft (an epic with small tickets) and ready-to-use copy. Never publishes or sends anything. |
+| `designer` | opus | Read-only (Read, Grep, Glob, WebFetch) | Asks questions to set a project design standard, then designs SVG logos, CSS animations and BannerBay recipes against it. Never edits files or publishes anything. |
 
 The `engineer` follows *Lean code* rules: it takes the first option that fully works (skip unasked features, reuse repo helpers, the standard library, installed dependencies, then minimal new code) and adds no speculative abstraction, but never cuts validation, error handling, security or accessibility.
 
@@ -118,9 +119,32 @@ Ask Claude who to sell to, for pitches or campaign copy, or to plan a campaign, 
 | 3. Marketing | Runs `marketing` on the brief, which returns a campaign draft with copy and a short Ideas list. |
 | 4. File | Only on your yes, files the draft with `engram:plan` as an epic and tickets, or saves it as Markdown if Engram is not installed. |
 
+When a campaign ticket needs a visual, `marketing` fills its `imagery` field, and `neral:campaign` runs `neral:design` steps 2 and 3 to attach the design to that ticket's `deliverable` as a `Visual` section. If you decline the design standard, the ticket is left without one.
+
 Both agents are read-only, cite sources for market claims and never invent customers, quotes or numbers. Nothing is filed, published or sent without your yes.
 
 The brief and draft formats are in [docs/campaign-schema.md](docs/campaign-schema.md).
+
+## Designing
+
+Ask Claude for a design standard, a logo, a CSS animation, a banner or imagery, and the `neral:design` skill runs in the main session:
+
+| Step | What happens |
+| ---- | ------------ |
+| 1. Gather | Takes the request and the repo path, and reads `.neral/design.md` if it exists. |
+| 2. Standard | If there is no standard, or you ask to redo it, runs `designer` in question rounds and puts every question to you. Rounds repeat until nothing is unclear. Only on your yes, writes the standard to `.neral/design.md`. |
+| 3. Assets | Runs `designer` against the standard and shows each asset. Every asset uses only tokens from the standard. |
+| 4. Publish | Only on your yes, publishes a claude.ai Design artifact with the Artifact tool and saves the SVG and CSS files to paths you approve. With no Artifact tool, it saves the files only. |
+
+The output kinds are:
+
+- SVG logos and lockups, static and self-contained.
+- CSS animations, each with a `prefers-reduced-motion: reduce` block.
+- BannerBay recipes: step lists for the [bannerbay.org](https://bannerbay.org) editor, where you enter the settings by hand.
+
+There is no limit on questions or rounds: the designer asks again rather than guess. Nothing is written or published without your yes.
+
+The question, standard and asset formats are in [docs/design-schema.md](docs/design-schema.md).
 
 ## Configuration
 
