@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-11-23
+
+### Added
+
+- `designer` agent (opus, read-only): sets a per-project design standard and designs against it, in three modes: `questions`, `standard` and `assets`. Never edits files or publishes anything.
+- `neral:design` skill:
+  - Runs uncapped question rounds that set a project design standard in `.neral/design.md`, written only on the user's yes.
+  - Designs SVG logos, CSS animations and BannerBay recipes for the bannerbay.org editor, where settings are entered by hand.
+  - Publishes a claude.ai Design artifact with the Artifact tool on the user's yes, and saves files only when no Artifact tool is available.
+- Design schema (`docs/design-schema.md`) for the question set, standard and asset records shared by the designer, the skill and `marketing`.
+
+### Changed
+
+- Campaign drafts have an optional `imagery` field on tickets that need a visual, filled by `marketing` (`docs/campaign-schema.md`).
+- `neral:campaign` runs `neral:design` steps 2 and 3 for each `imagery` ticket and attaches the design to its `deliverable` as a `Visual` section. A declined standard leaves the ticket with nothing attached.
+- Filing a campaign keeps each ticket's `imagery` and `Visual` section, with `engram:plan` or in the Markdown file.
+
 ## [0.3.0] - 2026-11-17
 
 ### Added
