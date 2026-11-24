@@ -35,16 +35,19 @@ Ticket record:
 |---|---|---|
 | `title` | string | Imperative, short |
 | `what` | string | One or two sentences |
-| `deliverable` | string | The copy itself, or a description of the asset |
+| `deliverable` | string | The copy itself, or a description of the asset. Designed imagery is appended as a `Visual` section (see Rules) |
 | `channel` | string | One of the epic's `channels` |
 | `owner` | string | A role, not a person (e.g. `copywriter`, `designer`) |
 | `done_when` | string | Checkable: someone can say yes or no without judgement |
+| `imagery` | object | Optional. An imagery request in the format of [design-schema.md](design-schema.md), for a ticket that needs a visual: banner, social card, ad image, logo or animation |
 
 ## Rules
 
 - `target_first` and `audience` name segments that exist in the brief.
 - Every ticket has a checkable `done_when`. "Looks good" is not checkable; "Published on the blog and linked from the newsletter" is.
 - One deliverable per ticket.
+- `imagery` is set only on tickets that need a visual. It has no `channel`; the ticket has its own.
+- Attached designer output ends `deliverable` with a `## Visual` Markdown section: each asset's `name` and `kind`, its `tokens`, SVG or CSS in fenced code blocks, and a BannerBay recipe as a step list.
 
 ## Example: audience brief
 
@@ -87,6 +90,20 @@ Ticket record:
       "channel": "blog",
       "owner": "copywriter",
       "done_when": "Post is live on the blog with a working install link"
+    },
+    {
+      "title": "Post the launch card",
+      "what": "An X post with a social card linking to the launch post.",
+      "deliverable": "Post: \"I shipped a week of tickets without writing them. Here's how.\" Attach the card and the post link.\n\n## Visual\n\nlaunch-card (banner). Tokens: color.background, color.text, font.heading\n\n1. Size: Social card 1200x630\n2. Background: Solid #FFFFFF\n3. Header: I shipped a week of tickets without writing them.",
+      "channel": "X",
+      "owner": "designer",
+      "done_when": "Post with the card is live on X and links to the launch post",
+      "imagery": {
+        "what": "Social card announcing the solo founder launch post.",
+        "size": "1200x630 PNG",
+        "copy": "I shipped a week of tickets without writing them.",
+        "kind": "banner"
+      }
     }
   ]
 }

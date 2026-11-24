@@ -2,6 +2,7 @@ import unittest
 from pathlib import Path
 
 from test_challenge_skill import split_skill
+from test_designer import section
 
 ROOT = Path(__file__).resolve().parent.parent
 SKILL = ROOT / "skills" / "campaign" / "SKILL.md"
@@ -21,6 +22,39 @@ SKILL_PHRASES = {
     "no_touches": "no `touches`",
     "fallback": "if engram is not installed, save the draft as a markdown file at a path the user names",
 }
+
+DESIGN_PHRASES = {
+    "check_imagery": "check each ticket with `imagery`",
+    "no_standard": "if any ticket has `imagery` and `.neral/design.md` is missing",
+    "step_2": "run `neral:design` (`skills/design/skill.md`) step 2 first to set the standard",
+    "step_3": "then run its step 3 for each `imagery` ticket",
+    "carries_checks": "it carries the question loops and the token and safety checks",
+    "no_step_4": "do not run its step 4; campaigns do not publish",
+    "only_passed": "attach only output that passed those checks with `mode` `assets`",
+    "visual": "append it to that ticket's `deliverable` as a `visual` section",
+    "visual_format": "each asset's `name` and `kind`, its `tokens`, svg or css in fenced code blocks, and a bannerbay recipe as a step list",
+    "skip": "if the user declines the standard, or a ticket's imagery stays unresolved, skip the designer for it",
+    "leave": "leave `imagery` in place with nothing attached",
+    "say_so": "say so plainly when showing the draft",
+    "parallel": "runs for different tickets are independent and may run in parallel",
+    "rerun": "you can run step 3 again at any later point when a ticket needs imagery",
+}
+
+FILING_PHRASES = {
+    "map_imagery": "`imagery` and its `visual` section go into its body",
+    "no_false_claim": "never file a ticket that claims an asset that is not attached",
+    "fallback_imagery": "the markdown file keeps each ticket's `imagery` and `visual` section",
+}
+
+
+def norm(text):
+    return " ".join(text.lower().split())
+
+
+def step(steps, n):
+    start = steps.index(f"{n}. **")
+    end = steps.find(f"{n + 1}. **", start)
+    return steps[start:] if end == -1 else steps[start:end]
 
 
 class CampaignSkillTest(unittest.TestCase):
@@ -55,6 +89,32 @@ class CampaignSkillTest(unittest.TestCase):
         plan = self.body_lower.find("file it with `engram:plan`")
         self.assertNotEqual(yes, -1)
         self.assertLess(yes, plan)
+
+    def test_design_phrases_in_step_5(self):
+        design = step(norm(section(self.body, "## Steps")), 5)
+        for key, phrase in DESIGN_PHRASES.items():
+            with self.subTest(key=key):
+                self.assertIn(phrase, design)
+
+    def test_filing_keeps_imagery(self):
+        filing = step(norm(section(self.body, "## Steps")), 7)
+        for key, phrase in FILING_PHRASES.items():
+            with self.subTest(key=key):
+                self.assertIn(phrase, filing)
+
+    def test_designer_between_marketing_and_show(self):
+        steps = norm(section(self.body, "## Steps"))
+        marketing = steps.find("run `marketing`")
+        check = steps.find("check each ticket with `imagery`")
+        rounds = steps.find("step 2 first")
+        assets = steps.find("its step 3 for each `imagery` ticket")
+        show = steps.find("show the campaign draft")
+        self.assertTrue(-1 < marketing < check < rounds < assets < show)
+
+    def test_references_designer(self):
+        refs = norm(section(self.body, "## References"))
+        self.assertIn("`agents/designer.md`", refs)
+        self.assertIn("`docs/design-schema.md`", refs)
 
 
 if __name__ == "__main__":
