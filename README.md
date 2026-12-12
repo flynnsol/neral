@@ -4,7 +4,7 @@
 
 # Neral
 
-A Claude Code plugin of `engineer`, `reviewer`, `verifier` and `tester` subagents, plus an evidence-first review pipeline, `architect` and `product-manager` agents that challenge a draft plan before work starts, `sales` and `marketing` agents that plan a campaign for a product, and a `designer` agent that sets a design standard and designs logos, animations and banners.
+A Claude Code plugin of `engineer`, `reviewer`, `verifier` and `tester` subagents, plus an evidence-first review pipeline, `architect` and `product-manager` agents that challenge a draft plan before work starts, `sales` and `marketing` agents that plan a campaign for a product, a `designer` agent that sets a design standard and designs logos, animations and banners, and a `neral:ship` skill that ships a ticket as a pull request tagged for review.
 
 ![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)
 ![Python](https://img.shields.io/badge/python-3-blue.svg)
@@ -32,22 +32,20 @@ On older versions, add the marketplace first, then install the plugin:
 
 ## Set up a repo
 
-Installing the plugin alone changes nothing in a repo: no config, no git hook and no gate. Run this once in each repo you want Neral to review:
+Installing the plugin alone changes nothing in a repo: no config and no git hook. Run this once in each repo you want Neral to review:
 
 ```text
 /neral:config init
 ```
 
-It asks for a profile, a test command and paths to ignore, then writes `.neral/config.yml`. It then offers to install the git pre-commit hook. Say yes (recommended): the hook enforces the review stamp for every commit form. This is what turns the [Pre-commit gate](#pre-commit-gate) on for that repo.
-
-Git hooks are not versioned, so each fresh clone needs the hook installed again with `/neral:config precommit install`.
+It asks for a profile, a test command, paths to ignore and a PR reviewer, then writes `.neral/config.yml`. It installs no git hook.
 
 First run:
 
 1. Install the plugin.
 2. Run `/neral:config init` in your repo.
 3. Ask Claude to review a diff or ticket (`neral:review`).
-4. Commit. The gate requires a staged-mode review stamp, so ask Claude to review the staged changes first.
+4. Ship a finished ticket as a PR (`neral:ship`). See [Review on pull requests](#review-on-pull-requests).
 
 ## Agents
 
@@ -89,7 +87,9 @@ Severity levels:
 | P2 | Quality: missing tests, dead code, naming |
 | P3 | Nit |
 
-**Staged mode** reviews `git diff --cached` before a commit. It uses the `precommit` settings (default profile `quiet`, lenses `correctness`, `security`, `data-integrity`), skips the fix loop and ends by writing a review stamp for the pre-commit gate.
+**Staged mode** reviews `git diff --cached` before a commit. It uses the top-level `profile` and `lenses`, skips the fix loop and writes nothing; it only reports.
+
+**PR mode** (`neral:review pr <n>`) reviews a pull request and posts the findings on it. See [Review on pull requests](#review-on-pull-requests).
 
 The finding and report format is in [docs/finding-schema.md](docs/finding-schema.md).
 
@@ -152,7 +152,8 @@ All settings are optional. With no `.neral/` directory, defaults apply.
 
 | File | Purpose |
 | ---- | ------- |
-| `.neral/config.yml` | Review settings: `profile` (`quiet`, `standard`, `strict`), `lenses`, `path_instructions`, `custom_checks`, `ignore`, `test_command`, `fix_loop.max_rounds`, `precommit`. |
+| `.neral/config.yml` | Review settings: `profile` (`quiet`, `standard`, `strict`), `lenses`, `path_instructions`, `custom_checks`, `ignore`, `test_command`, `fix_loop.max_rounds`, `pr.reviewer`. |
+| `~/.config/neral/config.yml` | User-level settings for all repos, such as `pr.reviewer`. A repo's `.neral/config.yml` wins key by key. |
 | `.neral/learnings.md` | Learned rules. Holds only entries you approved. |
 | `.neral/proposed.md` | Pending proposals. Never applied until approved. |
 
@@ -161,7 +162,7 @@ Change settings with `/neral:config`. Every write shows a diff and waits for a y
 | Command | Effect |
 | ------- | ------ |
 | `/neral:config` | Show the effective config and where each value comes from |
-| `/neral:config init` | Create `.neral/config.yml` from the template and offer to install the git pre-commit hook |
+| `/neral:config init` | Create `.neral/config.yml` from the template |
 | `/neral:config profile <quiet\|standard\|strict>` | Set the profile |
 | `/neral:config lenses <list>` | Set the enabled lenses |
 | `/neral:config rule "<glob>: <text>"` | Add a path instruction |
@@ -169,44 +170,23 @@ Change settings with `/neral:config`. Every write shows a diff and waits for a y
 | `/neral:config ignore <glob>` | Set ignored paths |
 | `/neral:config test <cmd>` | Set the test command |
 | `/neral:config rounds <n>` | Set the fix loop round cap |
-| `/neral:config precommit <on\|off>` | Turn the pre-commit gate on or off |
-| `/neral:config precommit profile\|lenses\|block ...` | Tune the pre-commit review |
-| `/neral:config precommit install\|uninstall` | Install or remove the git pre-commit hook |
+| `/neral:config reviewer [--global] @handle` | Set `pr.reviewer` for this repo, or with `--global` for all repos |
 | `/neral:config learnings` | Approve, edit or reject pending proposals |
 
 Free-form requests also work, for example `/neral:config be stricter on the payments folder`. The full schema is in [docs/config-schema.md](docs/config-schema.md).
 
-## Pre-commit gate
+## Review on pull requests
 
-A commit needs a valid review stamp: a staged-mode review of the exact staged diff with no surviving finding at or above `precommit.block_on` (default `P1`) and no failed check.
+Review happens on pull requests, not at commit time.
 
-| Layer | Role |
-| ----- | ---- |
-| Git pre-commit hook | Installed with `/neral:config precommit install`. Git runs it for every commit form, including `commit -a`, commits with paths, chained `add` and `commit`, and terminal commits. This is the layer that enforces the stamp. |
-| Claude Code hook | A `PreToolUse` hook that denies Claude's `git commit` early, before the command runs. It parses shell text best-effort. |
+1. `neral:ship` pushes the ticket branch, opens a PR in the [message format](docs/message-format.md) and tags `pr.reviewer` with `please review with neral:review pr <n>`. It never force-pushes or merges.
+2. The reviewer, for example an Orca bot, runs `neral:review pr <n>` on the PR head.
+3. Confirmed findings land as inline notes on the PR, via `orca bot reply` or a GitHub review, with the report as the summary. The review never pushes, approves or merges.
+4. A human merges.
 
-### When the gate is on
+Set the reviewer per repo with `/neral:config reviewer @handle`, or for all repos with `/neral:config reviewer --global @handle` (writes `~/.config/neral/config.yml`). With no reviewer set, `neral:ship` opens the PR and tags nobody.
 
-The gate is opt-in per repo. A repo is gated only when one of these holds:
-
-- it has `.neral/config.yml` that does not set `precommit.enabled: false`, or
-- the Neral git hook stub is installed (`/neral:config precommit install`).
-
-A repo with neither is never gated: the git hook only runs where it is installed, and the Claude Code hook allows commits in repos that have not opted in.
-
-Installing the plugin never installs a git hook. Git hooks live in each repo's `.git/hooks`, and a plugin cannot write there, so install the hook once per repo and once per fresh clone.
-
-- Opt in: run `/neral:config init`, which writes `.neral/config.yml` and offers to install the git hook (on an existing config it reports the hook status and offers the install), or run `/neral:config precommit install`.
-- Opt out: run `/neral:config precommit off`, set `NERAL_REVIEW=off` for a session, or remove the hook with `/neral:config precommit uninstall`.
-
-### Bypasses
-
-- Set `NERAL_REVIEW=off` to bypass the gate for a session, or run `/neral:config precommit off`.
-- `git commit --no-verify` skips the git hook; a terminal commit with it is not checked.
-- Commits by agents in worktrees under `.claude/worktrees/` are skipped.
-- Merges, cherry-picks, reverts and rebases are skipped.
-
-Stamp fields and the validity rule are in [docs/review-stamp.md](docs/review-stamp.md).
+Older Neral versions installed a git hook stub. If `.git/hooks/pre-commit` contains the line `# neral-git-hook`, delete it.
 
 ## Worktree edits
 
@@ -215,7 +195,7 @@ A second `PreToolUse` hook, for `Edit` and `Write`, auto-allows edits to files i
 - It only skips the prompt. A matching `deny` or `ask` permission rule still wins.
 - It never allows paths that escape the worktree (`..`, symlinks, hardlinks), worktrees of other repos, or files that can run code or steer agents, such as `.claude/`, `.git*`, `.env*`, `.envrc`, `.github/`, `.vscode/`, `CLAUDE*.md` and `AGENTS.md`. The full list is in `hooks/worktree_allow.py`.
 - Anything it cannot check gets the normal prompt.
-- It only acts in repos that opted in to Neral, the same opt-in as the pre-commit gate: the main checkout has `.neral/config.yml`, or the Neral git hook is installed. Elsewhere it does nothing.
+- It only acts in repos that opted in to Neral: the main checkout has `.neral/config.yml`, or an old Neral git hook stub is installed (recognised by its marker). Elsewhere it does nothing.
 - To turn it off, do not opt the repo in, or remove the `Edit|Write` entry from `hooks/hooks.json`.
 - Set `NERAL_DEBUG=1` to print why an edit was not auto-allowed to stderr.
 
@@ -227,7 +207,8 @@ Neral works with any ticket that carries a `role`, a `touches` list and Acceptan
 
 - `engram:work` picks the agent for each ticket by its `role` (`engineer`, `tester`, and so on).
 - The `engineer` stays inside `touches`, works test-first and makes one commit.
-- When a ticket reaches review, run `neral:review` on its diff. The ticket text, `touches` and Acceptance checks go into the context pack, so the report checks against them.
+- When a ticket is done, `neral:ship` opens its PR and tags the reviewer; the PR URL is what the ticket workflow records.
+- The reviewer runs `neral:review pr <n>` (or you run `neral:review` on the diff). The ticket text, `touches` and Acceptance checks go into the context pack, so the report checks against them.
 
 See [docs/example-ticket-brief.md](docs/example-ticket-brief.md) for a sample brief.
 

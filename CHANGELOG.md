@@ -7,6 +7,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-12
+
+### Added
+
+- `neral:ship` skill: pushes a ticket branch, opens a PR in the message format and tags `pr.reviewer` to review it. Never force-pushes or merges.
+- `neral:review pr <n>` (PR mode): reviews a PR head in a detached worktree and posts confirmed findings as inline notes via `orca bot reply` or a GitHub review. Re-reviews cover only commits since the last Neral review. Never pushes, approves or merges.
+- `pr.reviewer` setting, in `.neral/config.yml` or the user-level `~/.config/neral/config.yml`, set with `/neral:config reviewer [--global] @handle`.
+- Message format (`docs/message-format.md`) for commits and PRs; the `engineer` follows it.
+
+### Changed
+
+- Staged mode uses the top-level `profile` and `lenses` and writes no review stamp.
+- `/neral:config init` asks for a PR reviewer and no longer offers a git hook.
+
+### Removed
+
+- **BREAKING:** the pre-commit gate. Review now happens on pull requests. Gone: the Claude Code commit hook (`hooks/precommit_gate.py` is now a no-op shim), the git hook (`hooks/git_pre_commit.py`) and its installer (`hooks/install_git_hook.py`), the review stamp (`docs/review-stamp.md`), the `precommit` config block and the `/neral:config precommit ...` subcommands.
+
+### Upgrading
+
+- Restart Claude Code sessions after updating. Sessions that loaded the old `hooks.json` still call `hooks/precommit_gate.py`; a no-op shim keeps them working for this release.
+- Delete any old `.git/hooks/pre-commit` stub that contains `# neral-git-hook`.
+- Replace any `precommit:` block in `.neral/config.yml` with `pr.reviewer`.
+
 ## [0.4.0] - 2026-11-23
 
 ### Added
