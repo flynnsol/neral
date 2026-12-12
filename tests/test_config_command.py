@@ -50,6 +50,7 @@ class ConfigCommandTest(unittest.TestCase):
         self.assertIn("Ask four questions", init)
         self.assertIn("PR reviewer", init)
         self.assertIn("user-level value", init)
+        self.assertIn("keeps inheriting", init)
         self.assertNotIn("git hook", init)
 
     def test_retired_hook_note(self):

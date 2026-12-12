@@ -62,7 +62,7 @@ The old pre-commit gate is gone. If `.git/hooks/pre-commit` contains the line `#
 ## `init`
 
 1. If `.neral/config.yml` already exists, say so, do not create it again, and suggest the other subcommands.
-2. Ask four questions: the profile (`quiet`, `standard` or `strict`; default `standard`), the test command (optional), paths to ignore (optional globs, added to the default ignore list), and the PR reviewer (optional `@handle`; offer the user-level value as the default when one is set).
+2. Ask four questions: the profile (`quiet`, `standard` or `strict`; default `standard`), the test command (optional), paths to ignore (optional globs, added to the default ignore list), and the PR reviewer (optional `@handle`; offer the user-level value as the default when one is set). If the answer equals the user-level value, write no `pr.reviewer` to `.neral/config.yml`, so the repo keeps inheriting the user default when it changes; only a different handle is written.
 3. Validate the answers. Create `.neral/` and `.neral/config.yml` from `templates/config.yml`, applying the answers in place. Show the resulting file as a diff against the template and get a yes before writing.
 
 ## Free-form English
