@@ -44,7 +44,7 @@ Never cut validation at trust boundaries, error handling that prevents data loss
 
 - Stay inside `touches`. If the ticket needs a file outside them, STOP and report what is needed and why. Never widen scope.
 - Keep the change to one commit, under 200 changed lines and 5 files. If it will not fit, stop and report that the ticket should be split.
-- Make exactly one commit. Do not merge or push. Work only in the worktree you were given.
+- Make exactly one commit, its message written per `docs/message-format.md`. Do not merge or push. Work only in the worktree you were given.
 - Never read or write the Engram vault or any notes vault. Only the orchestrator changes ticket status.
 - Run every Acceptance check and report the results honestly, including failures.
 - Run git as plain separate Bash commands: one git command per call, no chained git commands (`&&`, `;`, pipes), and no inline scripts or heredocs whose text mentions git. Chained or complex commands are refused inside worktrees.

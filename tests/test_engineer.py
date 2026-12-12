@@ -3,6 +3,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 ENGINEER = ROOT / "agents" / "engineer.md"
+MESSAGE_FORMAT = ROOT / "docs" / "message-format.md"
 EXPECTED_TOOLS = {"Read", "Grep", "Glob", "Edit", "Write", "Bash"}
 
 
@@ -71,6 +72,30 @@ class EngineerContractTest(unittest.TestCase):
     def test_method_points_at_lean_code(self):
         method = self.body.partition("## Method")[2].split("\n## ", 1)[0]
         self.assertIn("Lean code", method)
+
+    def test_commit_points_at_message_format(self):
+        line = next(l for l in self.body.splitlines() if "make exactly one commit" in l.lower())
+        self.assertIn("docs/message-format.md", line)
+
+
+class MessageFormatDocTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.text = MESSAGE_FORMAT.read_text(encoding="utf-8")
+
+    def section(self, heading):
+        _, found, rest = self.text.partition(f"\n## {heading}\n")
+        self.assertTrue(found, f"missing '## {heading}' section")
+        return rest.split("\n## ", 1)[0]
+
+    def test_commit_section(self):
+        self.assertIn("imperative", self.section("Commit").lower())
+
+    def test_pr_section_names_outcome_and_changes(self):
+        pr = self.section("Pull request")
+        self.assertIn("`## Outcome`", pr)
+        self.assertIn("`## Changes`", pr)
+        self.assertIn("Ticket:", pr)
 
 
 if __name__ == "__main__":
