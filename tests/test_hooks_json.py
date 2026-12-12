@@ -1,6 +1,5 @@
 import json
 import os
-import re
 import subprocess
 import tempfile
 import unittest
@@ -14,37 +13,14 @@ class HooksJsonTest(unittest.TestCase):
     def load(self):
         return json.loads(HOOKS_JSON.read_text(encoding="utf-8"))
 
-    def bash_commands(self):
-        entries = self.load()["hooks"]["PreToolUse"]
-        return [
-            hook["command"]
-            for entry in entries
-            if entry.get("matcher") == "Bash"
-            for hook in entry["hooks"]
-            if hook.get("type") == "command"
-        ]
-
     def test_parses_as_json(self):
         self.assertIsInstance(self.load(), dict)
 
-    def test_pretooluse_bash_entry_runs_gate(self):
-        commands = self.bash_commands()
-        self.assertTrue(commands, "no PreToolUse command hook with matcher Bash")
-        self.assertTrue(any("precommit_gate.py" in c for c in commands))
-
-    def test_bash_entry_still_present_with_exact_matcher(self):
-        entries = [e for e in self.load()["hooks"]["PreToolUse"] if e.get("matcher") == "Bash"]
-        self.assertEqual(len(entries), 1, "expected exactly one PreToolUse entry with matcher Bash")
-        commands = [h["command"] for h in entries[0]["hooks"] if h.get("type") == "command"]
-        self.assertEqual(len(commands), 1)
-        self.assertIn("precommit_gate.py", commands[0])
-        self.assertNotIn("worktree_allow.py", commands[0])
-
-    def test_referenced_script_exists(self):
-        for command in self.bash_commands():
-            for path in re.findall(r"\$\{CLAUDE_PLUGIN_ROOT\}(/[^\s\"']+)", command):
-                self.assertTrue((ROOT / path.lstrip("/")).is_file(), path)
-        self.assertTrue(any("${CLAUDE_PLUGIN_ROOT}/hooks/precommit_gate.py" in c for c in self.bash_commands()))
+    def test_only_edit_write_pretooluse_entry(self):
+        entries = self.load()["hooks"]["PreToolUse"]
+        self.assertEqual(len(entries), 1, "expected exactly one PreToolUse entry")
+        self.assertEqual(entries[0].get("matcher"), "Edit|Write")
+        self.assertFalse(any(e.get("matcher") == "Bash" for e in entries), "unexpected Bash entry")
 
     def test_edit_write_entry_runs_worktree_allow(self):
         entries = [e for e in self.load()["hooks"]["PreToolUse"] if e.get("matcher") == "Edit|Write"]
