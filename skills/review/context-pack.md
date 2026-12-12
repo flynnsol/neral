@@ -18,6 +18,10 @@ Build one compact pack that every later step uses. Gather each source below, the
 
 In staged mode (see [SKILL.md](SKILL.md)) gather the diff with `git diff --cached` and the changed files with `git diff --cached --name-only`, instead of the `<base>...HEAD` range. Gather callers and related tests as usual. The ticket is optional: include it if one is given, otherwise skip it.
 
+## PR mode
+
+In PR mode (see [pr.md](pr.md)) gather the diff with `gh pr diff <n>` and the changed files with `gh pr diff <n> --name-only`. Read callers and related tests from a detached `git worktree add` of the PR head, not the local branch. Take the ticket from the PR body's `Ticket:` line; include its text, `touches` and Acceptance only if reachable, and never the body's Outcome or Changes prose.
+
 ## Rules
 
 - Apply the `ignore` globs first: drop every matching file from the changed-file list, the diff and the other sources.
