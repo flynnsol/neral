@@ -24,6 +24,9 @@ class ConfigSchemaTest(unittest.TestCase):
         self.assertIn("@<handle>", cells[2])
         self.assertEqual(cells[3], "unset")
 
+    def test_pr_reviewer_allows_bot_name(self):
+        self.assertIn('"@orca-bots Neral"', self.schema)
+
     def test_user_level_config(self):
         self.assertIn("~/.config/neral/config.yml", self.schema)
         self.assertIn("$XDG_CONFIG_HOME/neral/config.yml", self.schema)

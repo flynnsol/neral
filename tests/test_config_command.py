@@ -31,6 +31,8 @@ class ConfigCommandTest(unittest.TestCase):
     def test_reviewer_validation(self):
         rules = section(self.text, "## Rules for every write")
         self.assertIn("`reviewer` must be `@` followed by a GitHub handle", rules)
+        self.assertIn("optionally followed by a name", rules)
+        self.assertIn("@orca-bots Neral", rules)
         self.assertIn("org/team", rules)
 
     def test_show_view_sources(self):

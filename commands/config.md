@@ -24,7 +24,7 @@ Match the first word. If nothing matches and there are arguments, treat them as 
 | `lenses <list>` | Set `lenses` (comma or space separated) |
 | `test <command>` | Set `test_command` |
 | `rounds <n>` | Set `fix_loop.max_rounds` |
-| `reviewer <@handle>` | Set `pr.reviewer` in `.neral/config.yml` |
+| `reviewer <@handle>` | Set `pr.reviewer` in `.neral/config.yml`; the value may be several words, e.g. `@orca-bots Neral` |
 | `reviewer --global <@handle>` | Set `pr.reviewer` in the user-level config file (see `docs/config-schema.md`), creating its directory and file if missing |
 | `learnings` | Review pending proposals |
 | `init` | Create `.neral/config.yml` |
@@ -40,7 +40,7 @@ Source is `default` (key absent, default from the schema), `user config` (set in
 
 ## Rules for every write
 
-1. Validate against `docs/config-schema.md`. Reject an invalid value and list the allowed options, for example: `profile must be one of: quiet, standard, strict`. Checks: `profile` enum; `lenses` each one of `correctness`, `security`, `data-integrity`, `tests`, `performance`, `maintainability`; `rounds` an integer >= 1; `reviewer` matches `^@[A-Za-z0-9-]+(/[A-Za-z0-9-]+)?$` (`reviewer` must be `@` followed by a GitHub handle: letters, digits and hyphens, optionally `org/team`); `rule` needs a glob and non-empty instructions; `check` names are unique; `ignore` entries are globs. Write nothing on failure.
+1. Validate against `docs/config-schema.md`. Reject an invalid value and list the allowed options, for example: `profile must be one of: quiet, standard, strict`. Checks: `profile` enum; `lenses` each one of `correctness`, `security`, `data-integrity`, `tests`, `performance`, `maintainability`; `rounds` an integer >= 1; `reviewer` matches `^@[A-Za-z0-9-]+(/[A-Za-z0-9-]+)?( [A-Za-z0-9 _.-]+)?$` (`reviewer` must be `@` followed by a GitHub handle: letters, digits and hyphens, optionally `org/team`, optionally followed by a name, e.g. `@orca-bots Neral`); `rule` needs a glob and non-empty instructions; `check` names are unique; `ignore` entries are globs. Write nothing on failure.
 2. Edit the YAML in place. Preserve every existing comment and the key order. Change only the targeted key. For `reviewer`, change only `reviewer` inside the `pr:` block; if the block is missing, add it with only that key. Do not reformat or regenerate the file. A commented-out example (such as `# test_command:`) stays; add the real key beside it.
 3. Show a unified diff of the change and ask for a yes. Write only after an explicit yes.
 4. Create `.neral/` if it is missing. If `config.yml` is missing, create it from `templates/config.yml` as part of the same diff. For `reviewer --global`, leave `.neral/` alone; create the user-level file's directory and an empty file if missing, shown in the same diff.
