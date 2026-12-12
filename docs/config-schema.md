@@ -1,10 +1,11 @@
 # Neral config and learnings schema
 
-Neral reads these files from the `.neral/` directory at the repo root.
+Neral reads these files from the `.neral/` directory at the repo root, plus one optional user-level config file.
 
 | File | Author | Purpose |
 |------|--------|---------|
 | `.neral/config.yml` | Human | Review settings. Template: `templates/config.yml` |
+| `~/.config/neral/config.yml` | Human | User-level settings for all repos. May hold any key of `.neral/config.yml`. Uses `$XDG_CONFIG_HOME/neral/config.yml` when `XDG_CONFIG_HOME` is set |
 | `.neral/learnings.md` | Neral, after human approval | Approved review rules learned from past findings. Holds only `approved` entries |
 | `.neral/proposed.md` | Neral | Pending proposals awaiting human review. Never applied |
 
@@ -13,7 +14,8 @@ Neral reads these files from the `.neral/` directory at the repo root.
 | Rule | Statement |
 |------|-----------|
 | Precedence | `config.yml` over `learnings.md`. On conflict, the config wins. |
-| Missing directory | If `.neral/` is missing, all defaults apply. |
+| Config precedence | Repo `.neral/config.yml` over the user-level `~/.config/neral/config.yml` over built-in defaults, key by key. |
+| Missing directory | If `.neral/` is missing, the user-level file and then the defaults apply. |
 | Missing file or key | Each missing file or key falls back to its default. |
 | Approval | `learnings.md` holds only `approved` entries, written after human approval. Pending proposals live in `proposed.md` and are never applied by the pipeline. |
 
@@ -30,22 +32,15 @@ YAML. All keys are optional.
 | `test_command` | string | any shell command | unset |
 | `lenses` | list of strings | `correctness`, `security`, `data-integrity`, `tests`, `performance`, `maintainability` | all six |
 | `fix_loop.max_rounds` | integer | `>= 1` | `3` |
-| `precommit` | object | see below | see below |
+| `pr.reviewer` | string | `@<handle>`, see below | unset |
 
-### `precommit` block
-
-Settings for the pre-commit review gate. The gate checks the review stamp described in `docs/review-stamp.md`.
+### `pr` block
 
 | Key | Type | Allowed values | Default |
 |-----|------|----------------|---------|
-| `precommit.enabled` | boolean | `true`, `false` | `true` |
-| `precommit.profile` | string | `quiet`, `standard`, `strict` | `quiet` |
-| `precommit.lenses` | list of strings | `correctness`, `security`, `data-integrity`, `tests`, `performance`, `maintainability` | `correctness`, `security`, `data-integrity` |
-| `precommit.block_on` | string | `P0`, `P1`, `P2` | `P1` |
+| `pr.reviewer` | string | a GitHub mention, `@<handle>` (e.g. `"@my-orca-reviewer"`) | unset |
 
-`enabled`: the default stays `true`, but the gate only applies in repos that opted in, meaning a `.neral/config.yml` is present or the Neral git hook is installed (`/neral:config precommit install`). A repo with neither is never gated. `enabled: false` turns the gate off even when the git hook stub is installed.
-
-`block_on`: the commit is denied when a surviving finding at this severity or worse exists, or a check fails. `precommit.profile` and `precommit.lenses` apply only to the pre-commit review; the top-level `profile` and `lenses` are unchanged.
+`reviewer`: who `neral:ship` tags on a new PR to review it with `neral:review pr <n>`. Anything a GitHub mention wakes works: an Orca bot, a person or a GitHub app. Unset means nobody is tagged.
 
 ### `path_instructions` entry
 
@@ -85,11 +80,8 @@ test_command: "npm test"
 lenses: [correctness, security]
 fix_loop:
   max_rounds: 2
-precommit:
-  enabled: true
-  profile: quiet
-  lenses: [correctness, security, data-integrity]
-  block_on: P1
+pr:
+  reviewer: "@my-orca-reviewer"
 ```
 
 ## `.neral/learnings.md`
