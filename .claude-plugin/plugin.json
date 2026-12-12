@@ -1,7 +1,7 @@
 {
   "name": "neral",
-  "version": "0.4.0",
-  "description": "Claude Code plugin of engineer, reviewer, verifier and tester subagents with an evidence-first review pipeline, architect and product-manager agents that challenge a draft plan, sales and marketing agents that plan campaigns, and a designer agent that sets a design standard and designs logos, animations and banners",
+  "version": "0.5.0",
+  "description": "Claude Code plugin of engineer, reviewer, verifier and tester subagents with an evidence-first review pipeline, architect and product-manager agents that challenge a draft plan, sales and marketing agents that plan campaigns, a designer agent that sets a design standard and designs logos, animations and banners, and a ship skill that hands finished tickets to review as pull requests tagged for a reviewer",
   "author": {
     "name": "flynnsol"
   },
