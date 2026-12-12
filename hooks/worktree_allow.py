@@ -17,10 +17,10 @@ CONTAINERS = (".claude/worktrees", ".worktrees")
 EXCLUDED = (".claude", ".git*", ".mcp.json", ".github", ".husky", ".githooks", ".envrc", ".direnv",
             ".env*", ".vscode", ".idea", ".devcontainer", ".cargo", ".npmrc", ".yarnrc*", ".mise.toml",
             ".tool-versions", ".pre-commit-config.yaml", "claude*.md", "agents.md")
-HOOK_MARKER = "# neral-git-hook"  # same marker as precommit_gate.HOOK_MARKER
-# Unlike precommit_gate.py, this hook runs before every Edit and Write, so all git calls share one
-# short deadline. GIT_* variables are scrubbed so an inherited GIT_DIR or GIT_WORK_TREE cannot make
-# git describe a different repo than the one at cwd; this hook only ever trusts the filesystem.
+HOOK_MARKER = "# neral-git-hook"  # marks git hooks that Neral installed
+# This hook runs before every Edit and Write, so all git calls share one short deadline. GIT_*
+# variables are scrubbed so an inherited GIT_DIR or GIT_WORK_TREE cannot make git describe
+# a different repo than the one at cwd; this hook only ever trusts the filesystem.
 DEADLINE_SECONDS = 4
 
 

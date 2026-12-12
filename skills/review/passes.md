@@ -16,8 +16,6 @@ The six lenses are `correctness`, `security`, `data-integrity`, `tests`, `perfor
 2. Profile `quiet`: run only `correctness`, `security` and `data-integrity` (the enabled lenses among them).
 3. Profile `standard` and `strict`: run every enabled lens.
 
-In staged mode (see [SKILL.md](SKILL.md)), the enabled set comes from `precommit.lenses` and the profile from `precommit.profile`, not the top-level `lenses` and `profile` keys. Defaults: lenses `correctness`, `security`, `data-integrity`; profile `quiet`.
-
 ### Scale to the diff
 
 With profile `quiet` or `standard`, cut the lens set to fit small changes:
@@ -25,7 +23,6 @@ With profile `quiet` or `standard`, cut the lens set to fit small changes:
 - **Docs-only**: when every changed file is documentation (`*.md` or under `docs/`, with no code or config), run only the `correctness` lens.
 - **Tiny diff**: when the whole diff is under 20 changed lines (added plus removed lines) in 1 file, run `correctness` plus any other enabled lens whose subject the diff clearly touches (for example `security` for auth, input handling or secrets; `data-integrity` for schemas, migrations or serialization; `tests` for test files).
 - Profile `strict` ignores this rule and always runs every enabled lens.
-- This rule does not apply in staged mode: there, `precommit.lenses` is used exactly as configured.
 
 Record the lenses run and the lenses skipped by this rule, with the reason, in the `**Lenses:**` line of the report ([report.md](report.md), section 6).
 
