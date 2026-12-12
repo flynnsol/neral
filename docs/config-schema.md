@@ -32,13 +32,13 @@ YAML. All keys are optional.
 | `test_command` | string | any shell command | unset |
 | `lenses` | list of strings | `correctness`, `security`, `data-integrity`, `tests`, `performance`, `maintainability` | all six |
 | `fix_loop.max_rounds` | integer | `>= 1` | `3` |
-| `pr.reviewer` | string | `@<handle>`, see below | unset |
+| `pr.reviewer` | string | `@<handle>`, optionally followed by a name, see below | unset |
 
 ### `pr` block
 
 | Key | Type | Allowed values | Default |
 |-----|------|----------------|---------|
-| `pr.reviewer` | string | a GitHub mention, `@<handle>` (e.g. `"@my-orca-reviewer"`) | unset |
+| `pr.reviewer` | string | a GitHub mention, `@<handle>`, optionally followed by a name (e.g. `"@my-reviewer"`, or `"@orca-bots Neral"` for the Orca bot named Neral) | unset |
 
 `reviewer`: who `neral:ship` tags on a new PR to review it with `neral:review pr <n>`. Anything a GitHub mention wakes works: an Orca bot, a person or a GitHub app. Unset means nobody is tagged.
 
