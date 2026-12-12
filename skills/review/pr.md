@@ -29,13 +29,13 @@ Read the PR body's `Ticket:` line and its `## Outcome`/`## Changes` sections (se
 
 ## 4. Re-review
 
-When asked again on the same PR, list reviews with `gh api repos/{owner}/{repo}/pulls/<n>/reviews` and take the last Neral review's `commit_id`. Review only the commits since the last Neral review's `commit_id` (`git diff <commit_id>...<head OID>` in the worktree). If there is none, or that commit is gone, fall back to the full diff.
+When asked again on the same PR, list reviews with `gh api repos/{owner}/{repo}/pulls/<n>/reviews` and take the `commit_id` of the last review whose body contains the marker `<!-- neral-review -->`. Review only the commits since the last Neral review's `commit_id` (`git diff <commit_id>...<head OID>` in the worktree). If there is none, or that commit is gone, fall back to the full diff.
 
 ## 5. Posting
 
-After the report (step 4), post once. Confirmed findings become inline notes at `path:line`, each a one-paragraph claim and evidence. The report is the summary. A finding whose line is not in the diff goes into the summary, not an inline note.
+After the report (step 4), post once. Confirmed findings become inline notes at `path:line`, each a one-paragraph claim and evidence. The report is the summary; its first line is the marker `<!-- neral-review -->`, so a re-review can find it. A finding whose line is not in the diff goes into the summary, not an inline note.
 
-- **Orca**: when the run was woken by Orca on this PR (the `orca` CLI is on the path and `orca bot reply --help` works), post with one `orca bot reply --text <summary> --note <path>:<line>:<text> ...` call. Orca allows up to 30 notes; put any further findings in the summary.
-- **GitHub**: otherwise, post one review via `gh api repos/{owner}/{repo}/pulls/<n>/reviews` with `commit_id` = the head OID, `body` = the summary, `event`, and `comments` = `[{path, line, side: "RIGHT", body}]`.
+- **Orca**: when the run may have been woken by Orca on this PR (the `orca` CLI is on the path), first try one `orca bot reply --text <summary> --note <path>:<line>:<text> ...` call. Orca allows up to 30 notes; put any further findings in the summary. If it fails (for example, this run was not woken from this PR), post through GitHub instead.
+- **GitHub**: otherwise, or when the Orca reply fails, post one review via `gh api repos/{owner}/{repo}/pulls/<n>/reviews` with `commit_id` = the head OID, `body` = the summary, `event`, and `comments` = `[{path, line, side: "RIGHT", body}]`.
 
 Event: `REQUEST_CHANGES` only when the verdict is `CHANGES NEEDED` and the reviewing account is not the PR author (compare `gh api user --jq .login` with `author.login`); otherwise `COMMENT`. GitHub refuses request-changes on your own PR.
