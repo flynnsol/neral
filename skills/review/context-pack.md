@@ -16,7 +16,7 @@ Build one compact pack that every later step uses. Gather each source below, the
 
 ## Staged mode
 
-In staged mode (see [SKILL.md](SKILL.md)) gather the diff with `git diff --cached` and the changed files with `git diff --cached --name-only`, instead of the `<base>...HEAD` range. Gather callers and related tests as usual. The ticket is optional: include it if one is given, otherwise skip it. Read `profile` and `lenses` from the `precommit` block, not the top-level keys.
+In staged mode (see [SKILL.md](SKILL.md)) gather the diff with `git diff --cached` and the changed files with `git diff --cached --name-only`, instead of the `<base>...HEAD` range. Gather callers and related tests as usual. The ticket is optional: include it if one is given, otherwise skip it.
 
 ## Rules
 
